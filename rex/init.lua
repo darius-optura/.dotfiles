@@ -1,7 +1,8 @@
 -- Rex tryout: the herdr keys from ghostty/config, ported to Rex.
 -- Cmd+F project picker, Cmd+K session switcher, Cmd+G Glance PR,
 -- Cmd+B flow-breaker, Cmd+Shift+B flow-breaker capture, Cmd+J agent jump,
--- Cmd+R script menu, Shift+Cmd+O worktrees, Cmd+O browser. Pickers use rex.ui.
+-- Cmd+R script menu, Shift+Cmd+O worktrees, Cmd+O browser, Cmd+Shift+M WhatsApp.
+-- Pickers use rex.ui.
 -- Reload with `rex config reload` after a change.
 
 local terminal = "com.superlogical.terminal"
@@ -446,48 +447,58 @@ rex.action({
   end,
 })
 
--- Cmd+B: flow-breaker in a floating pane. Rex can't move a block between
--- sessions, so a pane in another session closes and reopens here (state lives in the daemon).
-rex.bind("cmd+b", function(ctx)
-  local here
-  local sessions = rex.call("session.list") or { sessions = {} }
-  for _, s in ipairs(sessions.sessions) do
-    local sid = s.session_id
-    -- Calls on a session need the connection attached to it.
-    local blocks = rex.call("session.list_blocks", { session_id = sid })
-    local attached = false
-    if not blocks then
-      attached = rex.call("session.attach", { session_id = sid }) ~= nil
-      blocks = rex.call("session.list_blocks", { session_id = sid })
-    end
-    for _, b in ipairs(blocks and blocks.blocks or {}) do
-      if b.label == "flow-breaker" then
-        if sid == ctx.session_id and not here then
-          here = b.block_id
-        else
-          rex.call("block.close", { session_id = sid, block_id = b.block_id })
+-- A floating pane labelled `label` that runs `command`, one per Rex. Rex can't
+-- move a block between sessions, so a pane in another session closes and reopens
+-- here. The app must keep its state outside the pane (daemon, database).
+local function float_app(label, command)
+  return function(ctx)
+    local here
+    local sessions = rex.call("session.list") or { sessions = {} }
+    for _, s in ipairs(sessions.sessions) do
+      local sid = s.session_id
+      -- Calls on a session need the connection attached to it.
+      local blocks = rex.call("session.list_blocks", { session_id = sid })
+      local attached = false
+      if not blocks then
+        attached = rex.call("session.attach", { session_id = sid }) ~= nil
+        blocks = rex.call("session.list_blocks", { session_id = sid })
+      end
+      for _, b in ipairs(blocks and blocks.blocks or {}) do
+        if b.label == label then
+          if sid == ctx.session_id and not here then
+            here = b.block_id
+          else
+            rex.call("block.close", { session_id = sid, block_id = b.block_id })
+          end
         end
       end
+      if attached then
+        rex.call("session.detach", { session_id = sid })
+      end
     end
-    if attached then
-      rex.call("session.detach", { session_id = sid })
+    if here then
+      rex.session.focus_block({ session_id = ctx.session_id, block_id = here })
+      return true
     end
-  end
-  if here then
-    rex.session.focus_block({ session_id = ctx.session_id, block_id = here })
+    local layer = rex.session.new_layer({
+      session_id = ctx.session_id,
+      bounds = { 0.1, 0.1, 0.8, 0.8 },
+      focus = true,
+      layout = rex.layout.block({ flavor = shell, options = { command = command } }),
+    })
+    if layer then
+      rex.session.set_block_label({ session_id = ctx.session_id, block_id = layer.block_ids[1], label = label })
+    end
     return true
   end
-  local layer = rex.session.new_layer({
-    session_id = ctx.session_id,
-    bounds = { 0.1, 0.1, 0.8, 0.8 },
-    focus = true,
-    layout = rex.layout.block({ flavor = shell, options = { command = { "flow-breaker" } } }),
-  })
-  if layer then
-    rex.session.set_block_label({ session_id = ctx.session_id, block_id = layer.block_ids[1], label = "flow-breaker" })
-  end
-  return true
-end)
+end
+
+-- Cmd+B: flow-breaker (state lives in its daemon).
+rex.bind("cmd+b", float_app("flow-breaker", { "flow-breaker" }))
+
+-- Cmd+Shift+M: WhatsApp through nchat (state lives in ~/.config/nchat).
+rex.action({ name = "whatsapp", title = "WhatsApp", run = float_app("whatsapp", { "nchat" }) })
+rex.bind("cmd+shift+m", "whatsapp")
 
 -- Cmd+O: terminal-browser in a split to the right of the focused pane.
 -- An empty URL opens a blank browser; Cmd+L in it edits the URL.

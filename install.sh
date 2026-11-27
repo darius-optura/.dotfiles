@@ -1012,6 +1012,30 @@ build_bat_cache() {
     print_success "Bat cache built"
 }
 
+install_nchat() {
+    if [[ "$DRY_RUN" == true ]]; then
+        print_info "[DRY-RUN] Would install nchat (WhatsApp only)"
+        return
+    fi
+    if brew list nchat &>/dev/null; then
+        print_warning "nchat already installed"
+        record_preexisting "formulae" "nchat"
+        return
+    fi
+
+    # Third-party tap: brew loads its formula only after `brew trust`. No bottle,
+    # so it builds from source; Telegram support adds a long tdlib build.
+    print_info "Installing nchat (WhatsApp TUI, builds from source)..."
+    if brew tap d99kris/nchat \
+        && brew trust --formula d99kris/nchat/nchat \
+        && brew install d99kris/nchat/nchat --without-telegram; then
+        print_success "Installed nchat"
+        record_package "formulae" "nchat"
+    else
+        print_warning "nchat install failed"
+    fi
+}
+
 install_rex_pr_glance() {
     local plugin="$DOTFILES_DIR/rex/rex-pr-glance"
 
@@ -1298,6 +1322,7 @@ main() {
     install_tpm
     build_bat_cache
     install_rex_pr_glance
+    install_nchat
 
     # Save manifest
     if [[ "$DRY_RUN" != true ]]; then
