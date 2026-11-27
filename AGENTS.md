@@ -246,9 +246,25 @@ Rex (the Superlogical multiplexer app) is the alternative to Ghostty + herdr. Bo
 by side.
 
 - `rex/init.lua` (linked to `~/.config/rex`) ports the Ghostty `super+*` keys: `Cmd+N` /
-  `Cmd+Shift+N` split, `Cmd+F` runs `rex-sessionizer` in a floating pane, `Cmd+K` opens the Rex
-  session switcher, `Cmd+G` opens Glance PR (`herdr-pr-glance view --cwd`). Reload with
-  `rex config reload`.
+  `Cmd+Shift+N` split, `Cmd+F` opens the `sessionizer` project picker (`rex.ui.pick`, same dirs
+  and session names as `bin/rex-sessionizer`), `Cmd+K` opens the Rex
+  session switcher, `Cmd+G` toggles PR Glance (`pr_glance` action from the
+  `rex/rex-pr-glance` submodule), `Cmd+B` opens flow-breaker in a floating pane (a pane labelled
+  `flow-breaker` in another session closes and reopens in the current one), `Cmd+Shift+B` runs
+  `flow_capture`, `Shift+Cmd+O` runs `worktree` (open/new/review/remove via `rw*`), `Cmd+J`
+  runs `agents` (jump to any claude pane, sorted by its OSC 7501 status), `Cmd+R` runs
+  `dev_menu` (package.json scripts of the focused pane's dir), `Cmd+O` runs `browser`
+  (asks for a URL, opens `terminal-browser` in a right split), and the palette has `flow_done`
+  and `inquest_pr` (a claude in the repo runs `/occam:inquest <N>`, which benches and hands off).
+  `sessionizer` matches a session by its label or a tab label, since Claude renames sessions.
+  Reload with `rex config reload`.
+- `rex.ui` (palette prompts) needs API revision 17; `0.1.0-preview.19` has 14. Until then
+  `sessionizer` and `flow_capture` fall back to a floating pane; `worktree` and `flow_done` error.
+- Rex actions run on the server with `PATH=/usr/bin:/bin:/usr/sbin:/sbin`. Run user tools through
+  `$SHELL -c` (fish config sets `PATH` and `FLOW_BREAKER_URL`), and pass text in env, not in the
+  command string.
+- The `rex-pr-glance` binary is not in git: `install.sh` and `make update` fetch it with the
+  plugin's `scripts/install.sh` (needs `gh` auth). `rw` starts the same pane, labelled `pr-glance`.
 - Worktree fish functions: `rw [--review] <branch> [<base>]`, `rw-open [--review] <branch>`,
   `rw-rm [<branch>|<path>]`. Same worktree path and `.herdr/setup.sh` / `teardown.sh` as `hw`. Each
   worktree gets a Rex session and first tab labelled with the branch; `_rw_session` finds it.

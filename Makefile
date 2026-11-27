@@ -27,6 +27,7 @@ update: ## Update all plugins and submodules
 	@echo ""
 	@echo "Updating Git submodules..."
 	@git submodule update --remote --merge 2>/dev/null || echo "No submodules to update"
+	@sh rex/rex-pr-glance/scripts/install.sh || echo "! rex-pr-glance install failed"
 	@echo "Updating TPM plugins..."
 	@if [ -d "$$HOME/.tmux/plugins/tpm" ]; then \
 		$$HOME/.tmux/plugins/tpm/bin/update_plugins all || echo "! TPM update failed"; \

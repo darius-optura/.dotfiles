@@ -1012,6 +1012,19 @@ build_bat_cache() {
     print_success "Bat cache built"
 }
 
+install_rex_pr_glance() {
+    local plugin="$DOTFILES_DIR/rex/rex-pr-glance"
+
+    if [[ "$DRY_RUN" == true ]]; then
+        print_info "[DRY-RUN] Would install the rex-pr-glance binary"
+        return
+    fi
+
+    print_info "Installing rex-pr-glance..."
+    git -C "$DOTFILES_DIR" submodule update --init rex/rex-pr-glance
+    sh "$plugin/scripts/install.sh" || print_warning "rex-pr-glance install failed (needs gh auth)"
+}
+
 # =============================================================================
 # Uninstall Functions
 # =============================================================================
@@ -1284,6 +1297,7 @@ main() {
     install_node
     install_tpm
     build_bat_cache
+    install_rex_pr_glance
 
     # Save manifest
     if [[ "$DRY_RUN" != true ]]; then

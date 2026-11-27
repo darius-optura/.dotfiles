@@ -1,3 +1,6 @@
 [submodule "bat/themes/Catppuccin"]
 	path = bat/themes/Catppuccin
 	url = git@github.com:catppuccin/sublime-text.git
+[submodule "rex/rex-pr-glance"]
+	path = rex/rex-pr-glance
+	url = https://github.com/cupsadarius/rex-pr-glance

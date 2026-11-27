@@ -28,8 +28,9 @@ function _rw_layout --description 'Open a Rex session for a worktree: nvim + cla
     rex block rename -s $session $root $root_label >/dev/null
 
     # Right column, full height: Glance PR. Split first, so the later down-split
-    # of root spans only the left part. --ratio is the NEW block's share.
-    rex split -s $session -b $root --split right --ratio 26 --cwd $dir --label glance --focus=false -- herdr-pr-glance view --cwd $dir >/dev/null
+    # of root spans only the left part. --ratio is the NEW block's share. The
+    # pr-glance label lets the Cmd+G toggle (rex/init.lua) find this pane.
+    rex split -s $session -b $root --split right --ratio 26 --cwd $dir --label pr-glance --focus=false -- ~/.config/rex/rex-pr-glance/bin/rex-pr-glance view --from $root >/dev/null
 
     if not set -q _flag_review
         # Bottom: plain shell (~1/4 height) for git, tests and the dev server.
