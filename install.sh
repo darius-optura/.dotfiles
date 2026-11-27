@@ -462,6 +462,7 @@ install_packages() {
         local casks=(
             "ghostty"
             "orbstack"
+            "terminal-browser"
         )
 
         for cask in "${casks[@]}"; do

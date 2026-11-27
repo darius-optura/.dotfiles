@@ -1,5 +1,5 @@
 -- Rex tryout: the herdr keys from ghostty/config, ported to Rex.
--- Cmd+F sessionizer, Cmd+K session switcher, Cmd+G Glance PR.
+-- Cmd+F sessionizer, Cmd+K session switcher, Cmd+G Glance PR, Cmd+O browser.
 -- Reload with `rex config reload` after a change.
 
 local terminal = "com.superlogical.terminal"
@@ -59,6 +59,30 @@ rex.bind("cmd+f", function(ctx)
   })
   return true
 end)
+
+-- Cmd+O: terminal-browser in a split to the right of the focused pane.
+-- An empty URL opens a blank browser; Cmd+L in it edits the URL.
+rex.action({
+  name = "browser",
+  title = "Open Browser…",
+  run = function(ctx)
+    local url = rex.ui and rex.ui.input({ title = "Open in browser", placeholder = "github.com or localhost:3000", confirm = "Open" })
+    if rex.ui and url == nil then return end
+    local argv = { "fish", "-c", "terminal-browser open $argv" }
+    if url and url ~= "" then table.insert(argv, url) end
+    local _, err = rex.call("session.new_split", {
+      session_id = ctx.session_id,
+      anchor_id = ctx.block_id,
+      direction = "horizontal",
+      side = "after",
+      ratio = 0.5,
+      focus = true,
+      layout = rex.layout.block({ flavor = shell, label = "browser", options = { command = argv } }),
+    })
+    if err then error("browser: " .. tostring(err), 0) end
+  end,
+})
+rex.bind("cmd+o", "browser")
 
 -- Cmd+K: Rex's own session switcher, in place of herdr-bar.
 rex.bind("cmd+k", "session.switch")

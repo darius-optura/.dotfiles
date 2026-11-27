@@ -57,6 +57,9 @@ fish/themes/static/
 # Installation manifest (machine-specific)
 .install-manifest.json
 
+# terminal-browser links its own skill into the versioned Caskroom
+claude/skills/terminal-browser
+
 # Re-include skill source files that global ~/.gitignore would otherwise hide
 !claude/skills/**/LANGUAGE.md
 !claude/skills/**/CONTEXT.md
