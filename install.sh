@@ -739,6 +739,30 @@ link_herdr_config() {
     record_symlink "herdr"
 }
 
+# ~/.config/nchat holds account sessions (profiles/), so only the color,
+# key and UI files link into the repo.
+link_nchat_config() {
+    local dir="$CONFIG_DIR/nchat" f
+
+    for f in color.conf key.conf ui.conf; do
+        if [[ -L "$dir/$f" ]]; then
+            print_warning "nchat $f already symlinked"
+        elif [[ "$DRY_RUN" == true ]]; then
+            print_info "[DRY-RUN] Would symlink nchat $f"
+        else
+            mkdir -p "$dir"
+            if [[ -e "$dir/$f" ]]; then
+                BACKUP_DIR="${BACKUP_DIR:-$HOME/.dotfiles-backup-$(date +%Y%m%d-%H%M%S)}"
+                mkdir -p "$BACKUP_DIR/nchat"
+                mv "$dir/$f" "$BACKUP_DIR/nchat/"
+            fi
+            ln -s "$DOTFILES_DIR/nchat/$f" "$dir/$f"
+            print_success "Symlinked nchat $f"
+        fi
+    done
+    record_symlink "nchat"
+}
+
 symlink_configs() {
     print_info "Creating symlinks..."
 
@@ -780,6 +804,7 @@ symlink_configs() {
     done
 
     link_herdr_config
+    link_nchat_config
 
     # Bin scripts
     local bin_scripts=("tmux-sessionizer" "tmux-windowizer" "herdr-sessionizer" "herdr-switch" "rex-sessionizer")
@@ -1110,7 +1135,8 @@ uninstall_symlinks() {
         fi
     done
 
-    for herdr_link in "$CONFIG_DIR/herdr/config.toml" "$CONFIG_DIR/herdr"; do
+    for herdr_link in "$CONFIG_DIR/herdr/config.toml" "$CONFIG_DIR/herdr" \
+        "$CONFIG_DIR/nchat/color.conf" "$CONFIG_DIR/nchat/key.conf" "$CONFIG_DIR/nchat/ui.conf"; do
         if [[ -L "$herdr_link" ]]; then
             if [[ "$DRY_RUN" == true ]]; then
                 print_info "[DRY-RUN] Would remove $herdr_link symlink"

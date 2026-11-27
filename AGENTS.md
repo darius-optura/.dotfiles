@@ -226,6 +226,9 @@ have no built-in match, so `update_herdr_theme()` writes a full `[theme.custom]`
 the closest built-in base. The block sits under a marker at the end of `herdr/config.toml`.
 Keep custom herdr config above that marker: the switcher drops everything below it.
 
+nchat (`nchat/color.conf`) uses ANSI color names only, so it follows the terminal palette with no
+switcher step. Restart nchat after `make theme`.
+
 Claude Code has no custom themes, so `update_claude_theme()` sets `dark-ansi` or `light-ansi` in
 `~/.claude.json`, which follow the terminal palette.
 
