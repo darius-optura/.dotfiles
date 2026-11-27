@@ -1014,7 +1014,7 @@ build_bat_cache() {
 
 install_nchat() {
     if [[ "$DRY_RUN" == true ]]; then
-        print_info "[DRY-RUN] Would install nchat (WhatsApp only)"
+        print_info "[DRY-RUN] Would install nchat"
         return
     fi
     if brew list nchat &>/dev/null; then
@@ -1024,11 +1024,11 @@ install_nchat() {
     fi
 
     # Third-party tap: brew loads its formula only after `brew trust`. No bottle,
-    # so it builds from source; Telegram support adds a long tdlib build.
-    print_info "Installing nchat (WhatsApp TUI, builds from source)..."
+    # so it builds from source, and the Telegram part (tdlib) takes a long time.
+    print_info "Installing nchat (WhatsApp + Telegram TUI, long source build)..."
     if brew tap d99kris/nchat \
         && brew trust --formula d99kris/nchat/nchat \
-        && brew install d99kris/nchat/nchat --without-telegram; then
+        && brew install d99kris/nchat/nchat; then
         print_success "Installed nchat"
         record_package "formulae" "nchat"
     else

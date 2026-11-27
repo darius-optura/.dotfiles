@@ -1,7 +1,7 @@
 -- Rex tryout: the herdr keys from ghostty/config, ported to Rex.
 -- Cmd+F project picker, Cmd+K session switcher, Cmd+G Glance PR,
 -- Cmd+B flow-breaker, Cmd+Shift+B flow-breaker capture, Cmd+J agent jump,
--- Cmd+R script menu, Shift+Cmd+O worktrees, Cmd+O browser, Cmd+Shift+M WhatsApp.
+-- Cmd+R script menu, Shift+Cmd+O worktrees, Cmd+O browser, Cmd+Shift+M chat.
 -- Pickers use rex.ui.
 -- Reload with `rex config reload` after a change.
 
@@ -496,9 +496,9 @@ end
 -- Cmd+B: flow-breaker (state lives in its daemon).
 rex.bind("cmd+b", float_app("flow-breaker", { "flow-breaker" }))
 
--- Cmd+Shift+M: WhatsApp through nchat (state lives in ~/.config/nchat).
-rex.action({ name = "whatsapp", title = "WhatsApp", run = float_app("whatsapp", { "nchat" }) })
-rex.bind("cmd+shift+m", "whatsapp")
+-- Cmd+Shift+M: WhatsApp and Telegram through nchat (state lives in ~/.config/nchat).
+rex.action({ name = "chat", title = "Chat (WhatsApp, Telegram)", run = float_app("nchat", { "nchat" }) })
+rex.bind("cmd+shift+m", "chat")
 
 -- Cmd+O: terminal-browser in a split to the right of the focused pane.
 -- An empty URL opens a blank browser; Cmd+L in it edits the URL.
