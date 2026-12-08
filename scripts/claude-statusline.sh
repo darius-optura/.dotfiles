@@ -88,6 +88,19 @@ if [ -n "$seven_pct" ]; then
   parts+=("${DIM}7d${RESET} ${c}${bar} ${seven_int}%${RESET}")
 fi
 
+# Cache the windows for herdr-desk. Errors are dropped so the status line never
+# fails or prints because of it; input without limits keeps the old file.
+{
+  limits=$(echo "$input" | jq -c 'select(.rate_limits.five_hour or .rate_limits.seven_day)
+    | {at: (now | floor), five_hour: .rate_limits.five_hour, seven_day: .rate_limits.seven_day}')
+  if [ -n "$limits" ]; then
+    cache="$HOME/.cache/claude-rate-limits.json"
+    mkdir -p "${cache%/*}" &&
+      tmp=$(mktemp "$cache.XXXXXX") &&
+      { printf '%s\n' "$limits" > "$tmp" && mv -f "$tmp" "$cache" || rm -f "$tmp"; }
+  fi
+} 2>/dev/null
+
 # ── cost ─────────────────────────────────────────────────────────────────────
 
 cost=$(jval '.cost.total_cost_usd')
