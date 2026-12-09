@@ -256,7 +256,7 @@ by side.
   `flow-breaker` in another session closes and reopens in the current one), `Cmd+Shift+M` runs
   `chat` (nchat for WhatsApp and Telegram in a floating pane, same rule), `Cmd+Shift+B` runs
   `flow_capture`, `Shift+Cmd+O` runs `worktree` (open/new/review/remove via `rw*`), `Cmd+J`
-  runs `agents` (jump to any claude pane, sorted by its OSC 7501 status), `Cmd+R` runs
+  runs `agents` (jump to any claude pane, sorted by its OSC 7501 status), `Cmd+Shift+R` runs
   `dev_menu` (package.json scripts of the focused pane's dir), `Cmd+O` runs `browser`
   (asks for a URL, opens `terminal-browser` in a right split), and the palette has `flow_done`
   and `inquest_pr` (a claude in the repo runs `/occam:inquest <N>`, which benches and hands off).

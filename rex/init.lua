@@ -1,7 +1,7 @@
 -- Rex tryout: the herdr keys from ghostty/config, ported to Rex.
 -- Cmd+F project picker, Cmd+K session switcher, Cmd+G Glance PR,
 -- Cmd+B flow-breaker, Cmd+Shift+B flow-breaker capture, Cmd+J agent jump,
--- Cmd+R script menu, Shift+Cmd+O worktrees, Cmd+O browser, Cmd+Shift+M chat.
+-- Cmd+Shift+R script menu, Shift+Cmd+O worktrees, Cmd+O browser, Cmd+Shift+M chat.
 -- Pickers use rex.ui.
 -- Reload with `rex config reload` after a change.
 
@@ -34,9 +34,9 @@ for i = 1, 9 do
   rex.bind("cmd+" .. i, "client.tab.goto", { index = i })
 end
 
--- Cmd+S saves in nvim. Cmd+R is the dev_menu action below.
+-- Cmd+S saves in nvim. Cmd+Shift+R is the dev_menu action below; Cmd+R stays with the pane.
 rex.bind("cmd+s", typer("\27:w\n"))
-rex.bind("cmd+r", "dev_menu")
+rex.bind("cmd+shift+r", "dev_menu")
 
 local home = os.getenv("HOME")
 
